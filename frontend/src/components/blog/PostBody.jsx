@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { parseImages } from "../../utils/parseImages";
+import { splitLinks } from "../../utils/splitLinks";
 
 function CodeBlock({ text }) {
   const [copied, setCopied] = useState(false);
@@ -38,6 +39,22 @@ function PostImages({ text }) {
   );
 }
 
+function PostText({ text }) {
+  return (
+    <p>
+      {splitLinks(text).map((part, i) =>
+        part.isLink ? (
+          <a key={i} href={part.text} target="_blank" rel="noreferrer">
+            {part.text}
+          </a>
+        ) : (
+          part.text
+        ),
+      )}
+    </p>
+  );
+}
+
 function PostBody({ content }) {
   if (!content || !content.length)
     return <p className="muted">No content available.</p>;
@@ -50,7 +67,7 @@ function PostBody({ content }) {
           return <CodeBlock key={block.id} text={block.text} />;
         if (block.type === "image")
           return <PostImages key={block.id} text={block.text} />;
-        return <p key={block.id}>{block.text}</p>;
+        return <PostText key={block.id} text={block.text} />;
       })}
     </div>
   );
