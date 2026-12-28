@@ -2,16 +2,13 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   FiArrowUpRight,
-  FiBookOpen,
   FiCheck,
   FiCopy,
+  FiDownload,
   FiMessageCircle,
   FiGithub,
   FiMail,
-  FiMonitor,
   FiPlay,
-  FiServer,
-  FiSmartphone,
 } from "react-icons/fi";
 import {
   SiJavascript,
@@ -25,14 +22,22 @@ import {
   SiDjango,
   SiFlutter,
 } from "react-icons/si";
-import { skills } from "../../data/data";
+import { FEATURED_PROJECTS, RESUME_URL, skills } from "../../data/data";
 import PhotoLightbox from "./PhotoLightbox";
+import useCertificates from "../../hooks/useCertificates";
+import usePosts from "../../hooks/usePosts";
 import useProjects from "../../hooks/useProjects";
+import BlogRow from "../blog/BlogRow";
+import CertificateRow from "../certificates/CertificateRow";
 import Modal from "../work/Modal";
 import ProjectThumb from "../work/ProjectThumb";
 import PrototypeCard from "../prototypes/PrototypeCard";
 import { PROTOTYPES } from "../../prototypes";
 import Clock from "../layout/Clock";
+import Section from "../layout/Section";
+import { pickFeatured } from "../../utils/pickFeatured";
+import FeaturedProjects from "./FeaturedProjects";
+import WorklogReviews from "./WorklogReviews";
 import profileCutout from "../../assets/profile-cutout.png";
 import profilePhoto from "../../assets/profile.jpeg";
 import useSeo from "../../hooks/useSeo";
@@ -84,52 +89,18 @@ const stackGroups = (() => {
   return groups.filter((g) => g.items.length);
 })();
 
-const SERVICES = [
-  {
-    icon: FiMonitor,
-    title: "Web apps",
-    desc: "Admin panels, portals and archive systems.",
-    tools: ["Django", "React", "PostgreSQL", "Laravel"],
-  },
-  {
-    icon: FiSmartphone,
-    title: "Mobile apps",
-    desc: "iOS and Android apps that work offline.",
-    tools: ["React Native", "Flutter"],
-  },
-  {
-    icon: FiServer,
-    title: "APIs & real-time",
-    desc: "REST backends, WebSockets and Redis.",
-    tools: ["Python", "Django", "MySQL"],
-  },
-  {
-    icon: FiBookOpen,
-    title: "Teaching",
-    desc: "OOP and Databases for 2nd and 3rd year students.",
-    tools: ["OOP", "Databases"],
-  },
-];
-
-const STEPS = [
-  { n: "01", t: "Talk", d: "Tell me what you need." },
-  { n: "02", t: "Plan", d: "I scope it and give you a timeline." },
-  { n: "03", t: "Build", d: "Regular updates and a preview link." },
-  { n: "04", t: "Launch", d: "Deployed and handed over." },
-];
-
 const EXPERIENCE = [
   {
     role: "ICTC Staff & Faculty",
     org: "St. Michael's College of Iligan",
-    meta: "Full-time · Teaches OOP & Databases",
-    date: "Jul 2025 - Now",
+    meta: "Full-time · On-site",
+    date: "Jul 2025 - Nov 2026",
   },
   {
     role: "Mobile Application Developer",
     org: "Global Emergency Medical Registry",
     meta: "Contract · Remote",
-    date: "Jul 2025 - Now",
+    date: "Jul 2025 - Mar 2026",
   },
   {
     role: "Web Developer Intern",
@@ -144,14 +115,6 @@ const EXPERIENCE = [
     date: "Graduated 2024",
   },
 ];
-
-function Section({ className = "", children, ...props }) {
-  return (
-    <section className={`fsec ${className}`.trim()} {...props}>
-      {children}
-    </section>
-  );
-}
 
 function WorkMedia({ project, onPlay }) {
   const hasDemo = Boolean(project.youtubeId);
@@ -206,6 +169,9 @@ const HOME_PROJECTS = 4;
 // how many prototypes the home page previews; the rest live on /prototypes
 const HOME_PROTOTYPES = 2;
 
+const HOME_POSTS = 4;
+const HOME_CERTIFICATES = 4;
+
 function InfoTab() {
   useSeo({ path: "/" });
   const [copied, setCopied] = useState(false);
@@ -213,7 +179,10 @@ function InfoTab() {
   const [demo, setDemo] = useState(null); // project whose video is open
   // the API returns projects newest first
   const { projects } = useProjects();
+  const { posts } = usePosts();
+  const { certificates } = useCertificates();
   const latestProjects = projects.slice(0, HOME_PROJECTS);
+  const featured = pickFeatured(projects, FEATURED_PROJECTS);
 
   const copyEmail = async () => {
     try {
@@ -234,15 +203,30 @@ function InfoTab() {
           </h1>
 
           <p className="hero-text">
-            I am a developer from Iligan City, Philippines. I build web systems
-            and mobile apps, then teach my students how to build their own.
+            I am a developer from Cagayan de Oro, Philippines. I build web systems
+            and mobile apps.
           </p>
+
+          <div className="hero-actions">
+            <button
+              className="btn-dark"
+              onClick={() => window.dispatchEvent(new Event("toggle-chat"))}
+            >
+              <FiMessageCircle size={15} /> Send a message
+            </button>
+            <a href={RESUME_URL} download className="btn-outline">
+              <FiDownload size={15} /> Download resume
+            </a>
+          </div>
         </div>
 
         <div className="hero-photo" aria-hidden="true">
           <img src={profileCutout} alt="" />
         </div>
       </Section>
+
+      {/* ─── FEATURED PROJECTS ─── */}
+      <FeaturedProjects projects={featured} onPlay={setDemo} />
 
       {/* ─── STACK STRIP ─── */}
       <div className="stack-strip">
@@ -301,6 +285,9 @@ function InfoTab() {
         </div>
       </Section>
 
+      {/* ─── REVIEWS ─── */}
+      <WorklogReviews />
+
       {/* ─── PROTOTYPES ─── */}
       {PROTOTYPES.length > 0 && (
         <Section>
@@ -331,9 +318,9 @@ function InfoTab() {
 
         <div className="story-text">
           <p>
-            I’m one of the staff of the{" "}
+            I worked at the{" "}
             <strong>ICTC Department at St. Michael’s College of Iligan</strong>,
-            where I also teach{" "}
+            where I also taught{" "}
             <strong>
               Programming subjects like Object Oriented Programming and
               Fundamentals of Databases
@@ -388,53 +375,47 @@ function InfoTab() {
         </ul>
       </Section>
 
-      {/* ─── WHAT I DO + HOW I WORK ─── */}
-      <Section>
-        <h2 className="sec-title">What I do</h2>
+      {/* ─── BLOG ─── */}
+      {posts.length > 0 && (
+        <Section>
+          <h2 className="sec-title">
+            Latest <em>from the blog</em>
+          </h2>
 
-        <div className="do-grid">
-          {SERVICES.map((svc) => {
-            const Icon = svc.icon;
-            return (
-              <article key={svc.title} className="do-card">
-                <span className="do-icon">
-                  <Icon size={18} />
-                </span>
-                <h3 className="do-title">{svc.title}</h3>
-                <p className="do-desc">{svc.desc}</p>
-                <div className="do-tools">
-                  {svc.tools.map((t) => {
-                    const ToolIcon = SKILL_ICONS[t];
-                    return (
-                      <span key={t}>
-                        {ToolIcon && <ToolIcon size={13} />}
-                        {t}
-                      </span>
-                    );
-                  })}
-                </div>
-              </article>
-            );
-          })}
-        </div>
+          <ul className="blog-list home-list">
+            {posts.slice(0, HOME_POSTS).map((post) => (
+              <BlogRow key={post.id} post={post} heading="h3" />
+            ))}
+          </ul>
 
-        <p className="flow-label">How I work</p>
-        <ol className="flow">
-          {STEPS.map((s) => (
-            <li key={s.n} className="flow-step">
-              <span className="flow-n">{s.n}</span>
-              <h3 className="flow-t">{s.t}</h3>
-              <p className="flow-d">{s.d}</p>
-            </li>
-          ))}
-        </ol>
+          <div className="center-row">
+            <Link to="/blog" className="btn-outline">
+              All posts <FiArrowUpRight size={15} />
+            </Link>
+          </div>
+        </Section>
+      )}
 
-        <div className="center-row">
-          <a href="mailto:jcua.dev@gmail.com" className="btn-outline">
-            Work with me <FiArrowUpRight size={15} />
-          </a>
-        </div>
-      </Section>
+      {/* ─── CERTIFICATES ─── */}
+      {certificates.length > 0 && (
+        <Section>
+          <h2 className="sec-title">
+            Certificates <em>and training</em>
+          </h2>
+
+          <ul className="blog-list home-list">
+            {certificates.slice(0, HOME_CERTIFICATES).map((certificate) => (
+              <CertificateRow key={certificate.id} certificate={certificate} />
+            ))}
+          </ul>
+
+          <div className="center-row">
+            <Link to="/certificates" className="btn-outline">
+              All certificates <FiArrowUpRight size={15} />
+            </Link>
+          </div>
+        </Section>
+      )}
 
       {/* ─── CTA ─── */}
       <Section className="cta">
@@ -446,7 +427,7 @@ function InfoTab() {
             <div>
               <p className="cta-name">Justine Cua</p>
               <div className="cta-meta">
-                <span>Iligan City, PH</span>
+                <span>Cagayan de Oro, PH</span>
                 <Clock />
               </div>
             </div>
