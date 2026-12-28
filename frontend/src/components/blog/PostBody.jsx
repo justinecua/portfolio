@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { FiCheck, FiCopy } from "react-icons/fi";
-import { sectionId } from "../../utils/sectionId";
+import { parseImages } from "../../utils/parseImages";
 
 function CodeBlock({ text }) {
   const [copied, setCopied] = useState(false);
@@ -16,22 +15,26 @@ function CodeBlock({ text }) {
   };
 
   return (
-    <figure className="post-code">
-      <figcaption className="post-code-bar">
-        <span className="post-code-dots" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
-        <button type="button" onClick={copy} className="post-code-copy">
-          {copied ? <FiCheck size={13} /> : <FiCopy size={13} />}
-          {copied ? "Copied" : "Copy"}
-        </button>
-      </figcaption>
+    <div className="post-code">
       <pre>
         <code>{text}</code>
       </pre>
-    </figure>
+      <button type="button" onClick={copy}>
+        {copied ? "Copied" : "Copy"}
+      </button>
+    </div>
+  );
+}
+
+function PostImages({ text }) {
+  return (
+    <div className="post-images">
+      {parseImages(text).map(({ src, alt }) => (
+        <a key={src} href={src} target="_blank" rel="noreferrer">
+          <img src={src} alt={alt} loading="lazy" />
+        </a>
+      ))}
+    </div>
   );
 }
 
@@ -39,32 +42,15 @@ function PostBody({ content }) {
   if (!content || !content.length)
     return <p className="muted">No content available.</p>;
 
-  // the first paragraph is styled as a larger "lead"
-  const leadIndex = content.findIndex(
-    (b) => b.type !== "h2" && b.type !== "code",
-  );
-
   return (
     <div className="post-body">
-      {content.map((block, i) => {
-        if (block.type === "h2")
-          return (
-            <h2 key={i} id={sectionId(i)} className="post-h2">
-              <a href={`#${sectionId(i)}`} className="post-anchor">
-                #
-              </a>
-              {block.text}
-            </h2>
-          );
-
+      {content.map((block) => {
+        if (block.type === "h2") return <h2 key={block.id}>{block.text}</h2>;
         if (block.type === "code")
-          return <CodeBlock key={i} text={block.text} />;
-
-        return (
-          <p key={i} className={`post-p ${i === leadIndex ? "post-lead" : ""}`}>
-            {block.text}
-          </p>
-        );
+          return <CodeBlock key={block.id} text={block.text} />;
+        if (block.type === "image")
+          return <PostImages key={block.id} text={block.text} />;
+        return <p key={block.id}>{block.text}</p>;
       })}
     </div>
   );

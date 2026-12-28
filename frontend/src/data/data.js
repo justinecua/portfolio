@@ -333,3 +333,91 @@ export const SOCIALS = [
   },
   { label: "X", href: "https://x.com/jazzzztin" },
 ];
+
+export const AUTHOR = {
+  name: "Justine Cua",
+  bio: "I am a developer from Cagayan de Oro, Philippines. I build web systems and mobile apps.",
+};
+
+export const FEATURED_PROJECTS = ["goodFood", "Strelka", "SimCrit", "Worklog"];
+
+export const RESUME_URL = "/Justine-Cua-Resume.pdf";
+
+export const WORKLOG_APP_STORE_URL =
+  "https://apps.apple.com/us/app/worklog-ojt-progress-tracker/id6824965877";
+
+export const WORKLOG_PLAY_URL =
+  "https://play.google.com/store/apps/details?id=com.justinecua.worklog";
+
+export const REVIEWS = [
+  {
+    name: "RinKaShi Naomi",
+    source: "Google Play review",
+    text: "Nice, it works now! The update fixed the bugs and has more good features to use. Thanks! The dev really listens to reviews, hehe. I'm giving this 5 stars now. This is the best app for OJT.",
+  },
+  {
+    name: "Zae Isla",
+    source: "Google Play review",
+    text: "the app is good already. i liked how neat the organization of datas. i hope i could also write notes also",
+  },
+  {
+    name: "ほた る",
+    text: "been using this, thank you so much po for creating the app💗! big help for us, ojt students!!🫶🏻",
+  },
+  {
+    name: "Melo Escala",
+    text: "VERY USEFUL!!!!!!!!!",
+  },
+  {
+    name: "Mark Yecyec",
+    text: "BATAKAAAAAA!!!!",
+  },
+  {
+    name: "Glostie Mae Rodriguez Señoron",
+    text: "been using the app! thank u so much! ✨",
+  },
+  {
+    name: "Gabz Gabayan",
+    text: "lahi ragyud sir Justine Cua ui? bravooo 👏😊",
+  },
+  {
+    name: "Riza Cua",
+    text: "sooo much proud🎉👏👏❤️",
+  },
+  {
+    name: "Hana Mim",
+    text: "Paldo!",
+  },
+  {
+    name: "Tep Tephy",
+    text: "just ako ni ipagamit sa CAS HA 🙂 bye",
+  },
+  {
+    name: "Amary Mairé",
+    text: "wowowow congrats sir Justine!!!!",
+  },
+  {
+    name: "Venna Espina",
+    text: "Biha sir uy!🙌",
+  },
+  {
+    name: "Joshua Ortiz",
+    text: "Batakang",
+  },
+  {
+    name: "Ed Sel PB Monterola",
+    text: "👏 🙌 Congrats daan Justine Cua 🙂",
+  },
+  {
+    name: "CUa AcAin Jenny",
+    text: "So proud🙏❤️🎉",
+  },
+  {
+    name: "Tep Tephy",
+    text: "the next G",
+  },
+  {
+    name: "Christopher Mascardo- Garcia",
+    text: "Wow",
+  },
+];

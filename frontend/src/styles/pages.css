@@ -108,19 +108,6 @@
   background: var(--surface);
 }
 
-/* shared "Latest" badge */
-.feat-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.15rem 0.6rem;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 500;
-  color: var(--on-accent);
-  background: var(--accent);
-}
-
 /* ===== PROJECTS ===== */
 .feat {
   display: grid;
@@ -367,94 +354,6 @@
   background: var(--accent);
 }
 
-/* ===== BLOG ===== */
-.bfeat {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  margin-bottom: 2.5rem;
-  padding: clamp(1.5rem, 4vw, 2.5rem);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  color: inherit;
-  background: var(--card-bg);
-  overflow: hidden;
-  transition: border-color 0.2s ease;
-}
-
-/* faint dot grid in the corner, like the contact card */
-.bfeat::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 45%;
-  height: 100%;
-  background-image: radial-gradient(var(--text-dim) 1px, transparent 1.4px);
-  background-size: 12px 12px;
-  opacity: 0.22;
-  -webkit-mask-image: radial-gradient(circle at 100% 0%, #000, transparent 70%);
-  mask-image: radial-gradient(circle at 100% 0%, #000, transparent 70%);
-  pointer-events: none;
-}
-
-.bfeat:hover {
-  border-color: color-mix(in srgb, var(--text) 30%, var(--border));
-}
-
-.bfeat-meta {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem 0.9rem;
-  font-size: 0.8rem;
-  color: var(--text-dim);
-}
-
-.bfeat-title {
-  position: relative;
-  max-width: 30ch;
-  font-size: clamp(1.35rem, 2.6vw, 1.9rem);
-  font-weight: 500;
-  letter-spacing: -0.035em;
-  line-height: 1.2;
-  color: var(--text);
-}
-
-.bfeat-excerpt {
-  position: relative;
-  max-width: 60ch;
-  font-size: 0.95rem;
-  line-height: 1.6;
-  color: var(--text-dim);
-}
-
-/* posts grouped by year: year on the left, list on the right */
-.byear {
-  display: grid;
-  grid-template-columns: 110px minmax(0, 1fr);
-  gap: 1.5rem;
-  margin-bottom: 2rem;
-}
-
-.byear-label {
-  position: sticky;
-  top: 1.5rem;
-  align-self: start;
-  font-size: 1.6rem;
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  color: var(--text-dim);
-  font-variant-numeric: tabular-nums;
-}
-
-.byear .blist {
-  max-width: none;
-  margin: 0;
-}
-
 .blog-empty {
   padding: 3rem 0;
   text-align: center;
@@ -494,16 +393,6 @@
 
   .cert-go {
     display: none;
-  }
-
-  .byear {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.75rem;
-  }
-
-  .byear-label {
-    position: static;
-    font-size: 1.2rem;
   }
 
   .search {

@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { FiAward } from "react-icons/fi";
 import CertificateCard from "./CertificateCard";
 import PageTitle from "../layout/PageTitle";
 import FilterChips from "../layout/FilterChips";
 import { chipOptions } from "../../utils/chipOptions";
 import Spinner from "../Spinner";
+import useCertificates from "../../hooks/useCertificates";
 import useSeo from "../../hooks/useSeo";
 
 const Certificates = () => {
@@ -13,17 +14,8 @@ const Certificates = () => {
     description: "Certificates and courses completed by Justine Cua.",
     path: "/certificates",
   });
-  const [certificates, setCertificates] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { certificates, loading } = useCertificates();
   const [category, setCategory] = useState(null);
-
-  useEffect(() => {
-    fetch(`${import.meta.env.VITE_API_BASE_URL}certificates/`)
-      .then((res) => res.json())
-      .then(setCertificates)
-      .catch((err) => console.error("Error fetching certificates:", err))
-      .finally(() => setLoading(false));
-  }, []);
 
   if (loading) return <Spinner />;
 

@@ -1,6 +1,6 @@
 # Justine Cua - Portfolio
 
-Personal portfolio of **Justine Cua**, a mobile and web app developer from Iligan City, Philippines.
+Personal portfolio of **Justine Cua**, a mobile and web app developer from Cagayan de Oro, Philippines.
 
 **Live site:** [justinecua.online](https://justinecua.online)
 
@@ -9,7 +9,8 @@ It shows my projects, blog posts, certificates and website prototypes, with a li
 ## Features
 
 - **Projects** - mobile apps and web systems, with a featured project and GitHub activity
-- **Blog** - posts with a table of contents, reading progress bar and older/newer navigation
+- **Home** - latest projects, posts and certificates, Worklog user comments and a resume download (replace `frontend/public/Justine-Cua-Resume.pdf` to update it)
+- **Blog** - searchable posts with images and copyable code
 - **Certificates** - filterable by category
 - **Prototypes** - website concepts for local businesses
 - **Live chat** - visitors can message me in real time over WebSockets
@@ -53,6 +54,15 @@ docker compose up --build
 
 ### Without Docker
 
+**Database**
+
+Use a PostgreSQL database on your own machine, not the live one, so local edits never reach the site. The tables live in a `portfolio` schema:
+
+```bash
+createdb portfolio
+psql portfolio -c 'CREATE SCHEMA portfolio'
+```
+
 **Backend**
 
 ```bash
@@ -61,6 +71,7 @@ python -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 python manage.py migrate
+python manage.py createsuperuser
 python manage.py runserver 8007
 ```
 
@@ -71,8 +82,11 @@ The chat needs Redis running on `localhost:6379` (or set `REDIS_URL`).
 ```bash
 cd frontend
 npm install
+echo "VITE_API_BASE_URL=/api/" > .env.development
 npm run dev
 ```
+
+The dev server forwards `/api`, `/media` and `/ws` to the backend on port 8007, so the site also works from a phone on the same Wi-Fi at `http://<your-computer-ip>:5175`.
 
 ## Environment variables
 

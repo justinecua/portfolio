@@ -5,7 +5,7 @@ function SiteFooter() {
   return (
     <footer className="frame site-footer">
       <p className="footer-copy">
-        © {new Date().getFullYear()} Justine Cua · Iligan City, PH
+        © {new Date().getFullYear()} Justine Cua · Cagayan de Oro, PH
       </p>
      
       <Clock />

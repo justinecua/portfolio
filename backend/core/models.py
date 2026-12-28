@@ -43,6 +43,7 @@ class PostBlock(models.Model):
         ("p", "Paragraph"),
         ("h2", "Heading 2"),
         ("code", "Code"),
+        ("image", "Images"),
     ]
 
     post = models.ForeignKey(Post, related_name="content", on_delete=models.CASCADE)

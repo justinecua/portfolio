@@ -3,7 +3,7 @@ import { useEffect } from "react";
 export const SITE_URL = "https://justinecua.online";
 const SITE_NAME = "Justine Cua";
 const DEFAULT_DESCRIPTION =
-  "Justine Cua is a mobile and web app developer from Iligan City, Philippines. Projects, blog posts and certificates.";
+  "Justine Cua is a mobile and web app developer from Cagayan de Oro, Philippines. Projects, blog posts and certificates.";
 
 // Finds (or creates) a <meta>/<link> in <head> and sets one attribute on it.
 function setHeadTag(tag, key, keyValue, attr, value) {
