@@ -336,7 +336,6 @@ export const SOCIALS = [
 
 export const AUTHOR = {
   name: "Justine Cua",
-  bio: "I am a developer from Cagayan de Oro, Philippines. I build web systems and mobile apps.",
 };
 
 export const FEATURED_PROJECTS = ["goodFood", "Strelka", "SimCrit", "Worklog"];

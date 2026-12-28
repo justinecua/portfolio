@@ -33,7 +33,7 @@ It shows my projects, blog posts, certificates and website prototypes, with a li
 .
 ├── frontend/          React app (Vite)
 │   ├── public/        robots.txt, sitemap.xml, icons, social preview image
-│   ├── scripts/       sitemap generator (runs before each build)
+│   ├── scripts/       sitemap and blog share image generators (run with each build)
 │   └── src/           pages, components, hooks, API clients
 ├── backend/           Django API
 │   ├── core/          models, REST views, chat WebSocket consumer
@@ -115,7 +115,7 @@ cd frontend
 npm run build
 ```
 
-This first writes `public/sitemap.xml`, listing the main pages and every blog post from the API, then builds the site into `dist/`.
+This first writes `public/sitemap.xml`, listing the main pages and every blog post from the API, then builds the site into `dist/`. After that it makes a link preview (`dist/cards/`), a 1080x1920 story image (`dist/stories/`) and an HTML page with its own Open Graph tags for each post. Posts are read from the API, so the live site must be running during the build. After adding or editing a post, refresh them on the server with `docker compose build --no-cache portfolio-frontend && docker compose up -d portfolio-frontend`.
 
 ## Contact
 
