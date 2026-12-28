@@ -1,22 +1,15 @@
-import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import {
-  FiArrowLeft,
-  FiArrowRight,
-  FiCalendar,
-  FiCheck,
-  FiClock,
-  FiLink,
-} from "react-icons/fi";
 import Spinner from "../Spinner";
+import AuthorPhoto from "./AuthorPhoto";
+import BlogRow from "./BlogRow";
 import PostBody from "./PostBody";
 import { formatDate } from "../../utils/formatDate";
-import { sectionId } from "../../utils/sectionId";
-import profile from "../../assets/profile.jpeg";
 import useSeo from "../../hooks/useSeo";
+import { AUTHOR, SOCIALS } from "../../data/data";
 
 const API = import.meta.env.VITE_API_BASE_URL;
+const MORE_POSTS = 4;
 
 const toPost = (p) => ({
   id: p.id,
@@ -27,73 +20,6 @@ const toPost = (p) => ({
   date: p.published_date,
   content: p.content || [],
 });
-
-// Thin bar across the top of the screen that fills as you read.
-function ReadingProgress({ target }) {
-  const [progress, setProgress] = useState(0);
-
-  useEffect(() => {
-    const update = () => {
-      const el = target.current;
-      if (!el) return;
-      const { top, height } = el.getBoundingClientRect();
-      const total = height - window.innerHeight;
-      setProgress(total > 0 ? Math.min(Math.max(-top / total, 0), 1) : 1);
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, [target]);
-
-  // portal: the page content is animated with a transform, which would
-  // otherwise pin this fixed bar to the content column
-  return createPortal(
-    <div className="read-progress" aria-hidden="true">
-      <span style={{ transform: `scaleX(${progress})` }} />
-    </div>,
-    document.body,
-  );
-}
-
-// "On this page" list of headings; highlights the one being read.
-function Contents({ headings }) {
-  const [active, setActive] = useState(null);
-
-  useEffect(() => {
-    const els = headings
-      .map((h) => document.getElementById(h.id))
-      .filter(Boolean);
-    if (!els.length) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((e) => e.isIntersecting);
-        if (visible.length) setActive(visible[0].target.id);
-      },
-      { rootMargin: "0px 0px -70% 0px" },
-    );
-    els.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, [headings]);
-
-  return (
-    <nav className="post-toc" aria-label="On this page">
-      <p className="post-toc-label">On this page</p>
-      <ul>
-        {headings.map((h) => (
-          <li key={h.id}>
-            <a href={`#${h.id}`} className={active === h.id ? "active" : ""}>
-              {h.text}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
 
 // keyed by id so moving to another post starts from a clean state
 function BlogDetail() {
@@ -106,7 +32,6 @@ function PostPage({ id }) {
   const [all, setAll] = useState([]);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
-  const articleRef = useRef(null);
 
   useSeo({
     title: post?.title || "Blog",
@@ -122,7 +47,6 @@ function PostPage({ id }) {
       .finally(() => setLoading(false));
   }, [id]);
 
-  // the other posts, for older / newer links
   useEffect(() => {
     fetch(`${API}posts/`)
       .then((res) => res.json())
@@ -142,20 +66,12 @@ function PostPage({ id }) {
       <div className="tab-content center">
         <p className="muted">Post not found.</p>
         <Link to="/blog" className="btn-outline btn-sm">
-          <FiArrowLeft size={14} /> Back to Blog
+          Back to blog
         </Link>
       </div>
     );
 
-  const headings = post.content
-    .map((b, i) =>
-      b.type === "h2" ? { id: sectionId(i), text: b.text } : null,
-    )
-    .filter(Boolean);
-
-  const index = all.findIndex((p) => p.id === post.id);
-  const newer = index > 0 ? all[index - 1] : null;
-  const older = index >= 0 && index < all.length - 1 ? all[index + 1] : null;
+  const morePosts = all.filter((p) => p.id !== post.id).slice(0, MORE_POSTS);
 
   const copyLink = async () => {
     try {
@@ -168,79 +84,64 @@ function PostPage({ id }) {
   };
 
   return (
-    <div className="tab-content post-page">
-      <ReadingProgress target={articleRef} />
+    <div className="tab-content">
+      <article className="post">
+        <Link to="/blog" className="post-link">
+          All posts
+        </Link>
 
-      <Link to="/blog" className="post-back">
-        <FiArrowLeft size={14} /> Blog
-      </Link>
+        <header className="post-head">
+          <h1 className="post-title">{post.title}</h1>
+          {post.excerpt && <p className="post-excerpt">{post.excerpt}</p>}
 
-      <header className="post-head">
-        <div className="post-chips">
-          {post.tag && <span className="post-chip">{post.tag}</span>}
-          <span className="post-chip">
-            <FiCalendar size={12} /> {formatDate(post.date)}
-          </span>
-          {post.min && (
-            <span className="post-chip">
-              <FiClock size={12} /> {post.min} min read
-            </span>
-          )}
-        </div>
-
-        <h1 className="post-title">{post.title}</h1>
-        {post.excerpt && <p className="post-excerpt">{post.excerpt}</p>}
-
-        <div className="post-author">
-          <span className="post-avatar">
-            <img src={profile} alt="" />
-          </span>
-          <div>
-            <p className="post-author-name">Justine Cua</p>
-            <p className="post-author-role">Mobile &amp; Web App Developer</p>
+          <div className="post-byline">
+            <AuthorPhoto />
+            <div>
+              <p className="post-author">{AUTHOR.name}</p>
+              <p>
+                {formatDate(post.date)}
+                {post.min && `, ${parseInt(post.min, 10) || post.min} min read`}
+              </p>
+            </div>
+            <button type="button" className="post-link" onClick={copyLink}>
+              {copied ? "Link copied" : "Copy link"}
+            </button>
           </div>
-          <button type="button" className="post-share" onClick={copyLink}>
-            {copied ? <FiCheck size={14} /> : <FiLink size={14} />}
-            {copied ? "Link copied" : "Copy link"}
-          </button>
-        </div>
-      </header>
+        </header>
 
-      <div className={`post-layout ${headings.length > 1 ? "has-toc" : ""}`}>
-        <article ref={articleRef} className="post-article">
-          <PostBody content={post.content} />
-        </article>
-        {headings.length > 1 && <Contents headings={headings} />}
-      </div>
+        <PostBody content={post.content} />
 
-      {(newer || older) && (
-        <nav className="post-nav" aria-label="More posts">
-          {older ? (
-            <Link to={`/blog/${older.id}`} className="post-nav-link">
-              <span className="post-nav-dir">
-                <FiArrowLeft size={13} /> Older
-              </span>
-              <span className="post-nav-title" title={older.title}>
-                {older.title}
-              </span>
-            </Link>
-          ) : (
-            <span />
-          )}
-          {newer && (
-            <Link
-              to={`/blog/${newer.id}`}
-              className="post-nav-link post-nav-next"
-            >
-              <span className="post-nav-dir">
-                Newer <FiArrowRight size={13} />
-              </span>
-              <span className="post-nav-title" title={newer.title}>
-                {newer.title}
-              </span>
-            </Link>
-          )}
-        </nav>
+        <footer className="post-about">
+          <AuthorPhoto />
+          <div>
+            <p className="post-author">{AUTHOR.name}</p>
+            <p>{AUTHOR.bio}</p>
+            <p className="post-about-links">
+              {SOCIALS.map((s) => (
+                <a
+                  key={s.label}
+                  href={s.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="post-link"
+                >
+                  {s.label}
+                </a>
+              ))}
+            </p>
+          </div>
+        </footer>
+      </article>
+
+      {morePosts.length > 0 && (
+        <section className="post-more">
+          <h2>More posts</h2>
+          <ul className="blog-list">
+            {morePosts.map((p) => (
+              <BlogRow key={p.id} post={p} />
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   );

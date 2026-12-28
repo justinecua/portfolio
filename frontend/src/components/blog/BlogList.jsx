@@ -1,14 +1,8 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { FiArrowUpRight, FiSearch, FiX } from "react-icons/fi";
+import { useState } from "react";
 import Spinner from "../Spinner";
-import PageTitle from "../layout/PageTitle";
-import FilterChips from "../layout/FilterChips";
-import { chipOptions } from "../../utils/chipOptions";
-import { formatDate } from "../../utils/formatDate";
+import BlogRow from "./BlogRow";
+import usePosts from "../../hooks/usePosts";
 import useSeo from "../../hooks/useSeo";
-
-const yearOf = (iso) => (iso || "").slice(0, 4) || "Undated";
 
 function BlogList() {
   useSeo({
@@ -16,29 +10,8 @@ function BlogList() {
     description: "Notes and tutorials by Justine Cua on mobile and web development.",
     path: "/blog",
   });
-  const [posts, setPosts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { posts, loading } = usePosts();
   const [query, setQuery] = useState("");
-  const [tag, setTag] = useState(null);
-
-  useEffect(() => {
-    fetch(`${import.meta.env.VITE_API_BASE_URL}posts/`)
-      .then((res) => res.json())
-      .then((data) => {
-        const formatted = data.map((p) => ({
-          id: p.id,
-          title: p.title,
-          tag: p.tag,
-          excerpt: p.excerpt,
-          date: p.published_date,
-        }));
-        // newest first
-        formatted.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-        setPosts(formatted);
-      })
-      .catch((err) => console.error("Error fetching posts:", err))
-      .finally(() => setLoading(false));
-  }, []);
 
   if (loading) return <Spinner />;
 
@@ -73,103 +46,41 @@ function BlogList() {
   const q = query.trim().toLowerCase();
   const shown = posts.filter(
     (p) =>
-      (!tag || p.tag === tag) &&
-      (!q ||
-        p.title.toLowerCase().includes(q) ||
-        (p.excerpt || "").toLowerCase().includes(q)),
+      !q ||
+      [p.title, p.tag, p.excerpt].some((text) =>
+        (text || "").toLowerCase().includes(q),
+      ),
   );
-  // the newest post is featured unless the reader is searching/filtering
-  const filtering = Boolean(q || tag);
-  const [featured, ...rest] = filtering ? [null, ...shown] : shown;
-
-  const byYear = rest.reduce((groups, post) => {
-    const y = yearOf(post.date);
-    (groups[y] ||= []).push(post);
-    return groups;
-  }, {});
-  const years = Object.keys(byYear).sort((a, b) => b.localeCompare(a));
 
   return (
     <div className="tab-content">
       <div className="section-wrap">
-        <PageTitle light="Blog" count={posts.length}>
-          <label className="search">
-            <FiSearch size={15} />
-            <input
-              type="search"
-              placeholder="Search posts"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              aria-label="Search posts"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery("")}
-                aria-label="Clear search"
-              >
-                <FiX size={14} />
-              </button>
-            )}
-          </label>
-          {chipOptions(posts, (p) => p.tag).length > 2 && (
-            <FilterChips
-              options={chipOptions(posts, (p) => p.tag)}
-              value={tag}
-              onChange={setTag}
-              label="Filter posts"
-            />
-          )}
-        </PageTitle>
-
-        {featured && (
-          <Link to={`/blog/${featured.id}`} className="bfeat">
-            <div className="bfeat-meta">
-              <span className="feat-badge">Latest</span>
-              <span>{formatDate(featured.date)}</span>
-            </div>
-            <h2 className="bfeat-title">{featured.title}</h2>
-            {featured.excerpt && (
-              <p className="bfeat-excerpt">{featured.excerpt}</p>
-            )}
-          </Link>
-        )}
+        <header className="blog-head">
+          <h1 className="blog-heading">Blog</h1>
+          <input
+            type="search"
+            className="blog-search"
+            placeholder="Search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            aria-label="Search posts"
+          />
+        </header>
 
         {shown.length === 0 && (
           <p className="blog-empty">
-            No posts match “{query || tag}”.{" "}
-            <button
-              type="button"
-              onClick={() => {
-                setQuery("");
-                setTag(null);
-              }}
-            >
-              Clear filters
+            No posts match “{query}”.{" "}
+            <button type="button" onClick={() => setQuery("")}>
+              Clear search
             </button>
           </p>
         )}
 
-        {years.map((year) => (
-          <section key={year} className="byear">
-            <h2 className="byear-label">{year}</h2>
-            <div className="blist">
-              {byYear[year].map((post) => (
-                <Link key={post.id} to={`/blog/${post.id}`} className="bcard">
-                  <div className="bcard-main">
-                    <h3 className="bcard-title">{post.title}</h3>
-                    <span className="bcard-meta">
-                      {formatDate(post.date)}
-                      {post.tag && ` · ${post.tag}`}
-                    </span>
-                  </div>
-
-                  <FiArrowUpRight className="bcard-arrow" size={18} />
-                </Link>
-              ))}
-            </div>
-          </section>
-        ))}
+        <ul className="blog-list">
+          {shown.map((post) => (
+            <BlogRow key={post.id} post={post} />
+          ))}
+        </ul>
       </div>
     </div>
   );

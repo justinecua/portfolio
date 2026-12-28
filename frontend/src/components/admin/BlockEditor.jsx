@@ -4,6 +4,7 @@ const TYPES = [
   { value: "p", label: "Paragraph" },
   { value: "h2", label: "Heading" },
   { value: "code", label: "Code" },
+  { value: "image", label: "Images" },
 ];
 
 function BlockEditor({ blocks = [], onChange }) {
@@ -71,6 +72,9 @@ function BlockEditor({ blocks = [], onChange }) {
             rows={b.type === "h2" ? 1 : b.type === "code" ? 6 : 4}
             value={b.text}
             required
+            placeholder={
+              b.type === "image" ? "One image per line: link | description" : ""
+            }
             className={b.type === "code" ? "adm-code" : ""}
             onChange={(e) => update(i, { text: e.target.value })}
           />
