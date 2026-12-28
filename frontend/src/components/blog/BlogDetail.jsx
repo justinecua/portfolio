@@ -6,7 +6,7 @@ import BlogRow from "./BlogRow";
 import PostBody from "./PostBody";
 import { formatDate } from "../../utils/formatDate";
 import useSeo from "../../hooks/useSeo";
-import { AUTHOR, SOCIALS } from "../../data/data";
+import { AUTHOR } from "../../data/data";
 
 const API = import.meta.env.VITE_API_BASE_URL;
 const MORE_POSTS = 4;
@@ -110,27 +110,6 @@ function PostPage({ id }) {
         </header>
 
         <PostBody content={post.content} />
-
-        <footer className="post-about">
-          <AuthorPhoto />
-          <div>
-            <p className="post-author">{AUTHOR.name}</p>
-            <p>{AUTHOR.bio}</p>
-            <p className="post-about-links">
-              {SOCIALS.map((s) => (
-                <a
-                  key={s.label}
-                  href={s.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="post-link"
-                >
-                  {s.label}
-                </a>
-              ))}
-            </p>
-          </div>
-        </footer>
       </article>
 
       {morePosts.length > 0 && (
